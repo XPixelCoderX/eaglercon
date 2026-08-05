@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EaglerCon | Free WebSocket Hosting for Eaglercraft Servers</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --bg:#050506;
+    --bg2:#0b0b10;
+    --panel:rgba(255,255,255,.05);
+    --border:rgba(255,255,255,.08);
+
+    --text:#ffffff;
+    --muted:#b8b8c6;
+
+    --purple:#8B5CF6;
+    --blue:#4F8DFF;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:"Lexend",sans-serif;
+    color:var(--text);
+    background:
+        radial-gradient(circle at top,#202040 0%,transparent 45%),
+        radial-gradient(circle at bottom right,#13203d 0%,transparent 35%),
+        linear-gradient(180deg,#0c0c11,#08080b,#050506);
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);
+    background-size:34px 34px;
+    opacity:.12;
+    pointer-events:none;
+}
+
+body::after{
+    content:"";
+    position:fixed;
+    inset:0;
+    background:url("https://upload.wikimedia.org/wikipedia/commons/0/09/White_marble_texture.jpg") center/cover;
+    opacity:.02;
+    mix-blend-mode:screen;
+    pointer-events:none;
+}
+
+.container{
+    width:min(1180px,92%);
+    margin:auto;
+}
+
+header{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+
+.hero{
+    max-width:900px;
+}
+
+.badge{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+
+    padding:10px 18px;
+
+    background:rgba(139,92,246,.12);
+    border:1px solid rgba(139,92,246,.35);
+
+    color:#d9cbff;
+
+    border-radius:999px;
+    margin-bottom:28px;
+}
+
+h1{
+    font-size:clamp(3.2rem,7vw,6rem);
+    font-weight:800;
+    line-height:1;
+
+    background:linear-gradient(90deg,var(--purple),var(--blue));
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+
+    margin-bottom:25px;
+}
+
+.subtitle{
+    font-size:1.35rem;
+    color:var(--muted);
+    line-height:1.8;
+    max-width:780px;
+    margin:auto;
+}
+
+.buttons{
+    margin-top:45px;
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    flex-wrap:wrap;
+}
+
+.btn{
+    text-decoration:none;
+    color:white;
+    font-weight:700;
+
+    padding:18px 36px;
+
+    border-radius:14px;
+
+    transition:.25s;
+}
+
+.primary{
+    background:linear-gradient(90deg,var(--purple),var(--blue));
+    box-shadow:0 15px 45px rgba(89,99,255,.35);
+}
+
+.primary:hover{
+    transform:translateY(-5px);
+    box-shadow:0 20px 60px rgba(89,99,255,.55);
+}
+
+.secondary{
+    border:1px solid var(--border);
+    background:rgba(255,255,255,.04);
+}
+
+.secondary:hover{
+    background:rgba(255,255,255,.08);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:30px;
+    margin-bottom:90px;
+}
+
+.card{
+    background:var(--panel);
+    backdrop-filter:blur(20px);
+
+    border:1px solid var(--border);
+
+    border-radius:22px;
+
+    padding:34px;
+
+    transition:.3s;
+}
+
+.card:hover{
+    transform:translateY(-8px);
+    border-color:rgba(120,140,255,.25);
+}
+
+.card h2{
+    margin-bottom:18px;
+    font-size:1.4rem;
+}
+
+.card p{
+    color:var(--muted);
+    line-height:1.8;
+}
+
+.card ul{
+    margin-top:18px;
+    padding-left:18px;
+}
+
+.card li{
+    color:var(--muted);
+    margin:12px 0;
+    line-height:1.6;
+}
+
+.endpoint{
+    margin-top:18px;
+
+    background:#0f1015;
+
+    border:1px solid rgba(255,255,255,.07);
+
+    padding:18px;
+
+    border-radius:14px;
+
+    font-family:monospace;
+    color:#bfcfff;
+    line-height:2;
+}
+
+.steps{
+    margin:120px auto;
+    max-width:900px;
+    text-align:center;
+}
+
+.steps h2{
+    font-size:2.5rem;
+    margin-bottom:20px;
+}
+
+.steps p{
+    color:var(--muted);
+    margin-bottom:50px;
+}
+
+.timeline{
+    display:grid;
+    gap:18px;
+}
+
+.step{
+    display:flex;
+    gap:22px;
+    align-items:center;
+
+    background:var(--panel);
+
+    border:1px solid var(--border);
+
+    border-radius:18px;
+
+    padding:22px;
+}
+
+.number{
+    width:48px;
+    height:48px;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    background:linear-gradient(90deg,var(--purple),var(--blue));
+
+    font-weight:800;
+    flex-shrink:0;
+}
+
+.step div{
+    text-align:left;
+}
+
+.cta{
+    text-align:center;
+
+    margin:120px auto;
+    max-width:850px;
+
+    background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));
+
+    border:1px solid var(--border);
+
+    border-radius:28px;
+
+    padding:70px 50px;
+}
+
+.cta h2{
+    font-size:2.6rem;
+    margin-bottom:20px;
+}
+
+.cta p{
+    color:var(--muted);
+    line-height:1.8;
+    margin-bottom:40px;
+}
+
+footer{
+    text-align:center;
+    color:#8d8d98;
+    padding:60px 0;
+    border-top:1px solid rgba(255,255,255,.06);
+    margin-top:100px;
+}
+
+@media(max-width:700px){
+
+.step{
+    align-items:flex-start;
+}
+
+.buttons{
+    flex-direction:column;
+}
+
+.btn{
+    width:100%;
+}
+
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+
+<div class="hero">
+
+<div class="badge">
+Free Eaglercraft WebSocket Hosting
+</div>
+
+<h1>EaglerCon</h1>
+
+<p class="subtitle">
+Connect your Minecraft server to Eaglercraft in minutes. We provide secure
+<b>wss://</b> endpoints, free subdomains, automatic SSL, and support for your own domain.
+</p>
+
+<div class="buttons">
+
+<a class="btn primary" href="https://discord.gg/ve6Km7aQf7" target="_blank">
+Join Discord
+</a>
+
+<a class="btn secondary" href="#learn">
+Learn More
+</a>
+
+</div>
+
+</div>
+
+</header>
+
+<section id="learn">
+
+<div class="grid">
+
+<div class="card">
+
+<h2>Free WebSocket Hosting</h2>
+
+<p>
+Every server receives a secure encrypted <b>wss://</b> endpoint that works with
+modern Eaglercraft clients.
+</p>
+
+<div class="endpoint">
+wss://yourserver.eaglercon.com<br>
+wss://yourserver.eaglercon.net
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Requirements</h2>
+
+<ul>
+<li>Install <b>EaglerXServer</b>.</li>
+<li>Point your domain to <b>135.148.168.66</b>.</li>
+<li>Verify ownership using a DNS TXT record.</li>
+<li>Or request a free EaglerCon subdomain.</li>
+</ul>
+
+</div>
+
+<div class="card">
+
+<h2>Included</h2>
+
+<ul>
+<li>Free <b>wss://</b> endpoint</li>
+<li>Custom domain support</li>
+<li>Automatic SSL certificates</li>
+<li>Fast setup</li>
+<li>Discord support</li>
+</ul>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="steps">
+
+<h2>Setup Process</h2>
+
+<p>
+Most servers are connected within just a few minutes.
+</p>
+
+<div class="timeline">
+
+<div class="step">
+<div class="number">1</div>
+<div>
+<b>Join Discord</b><br>
+Open a support ticket.
+</div>
+</div>
+
+<div class="step">
+<div class="number">2</div>
+<div>
+<b>Provide Server Details</b><br>
+Send your server IP, port, and preferred domain.
+</div>
+</div>
+
+<div class="step">
+<div class="number">3</div>
+<div>
+<b>Verify Ownership</b><br>
+Add the provided DNS TXT record or request a free subdomain.
+</div>
+</div>
+
+<div class="step">
+<div class="number">4</div>
+<div>
+<b>Receive Your Endpoint</b><br>
+We'll configure everything and send you your secure <b>wss://</b> address.
+</div>
+</div>
+
+</div>
+
+</section>
+
+<section class="cta">
+
+<h2>Ready to Connect Your Server?</h2>
+
+<p>
+Whether you're hosting a private server or a large public network,
+EaglerCon makes it easy to get a reliable Eaglercraft-compatible WebSocket endpoint completely free.
+</p>
+
+<a class="btn primary" href="https://discord.gg/ve6Km7aQf7" target="_blank">
+Join the Discord Server
+</a>
+
+</section>
+
+<footer>
+© 2026–2027 EaglerCon • Free WebSocket Integration for Eaglercraft Servers
+</footer>
+
+</div>
+
+</body>
+</html>
